@@ -130,7 +130,7 @@ class BankApp:
         self.root.configure(bg=BG)
         self._configure_styles()
         self._build_shell()
-        self.show_page("dashboard")
+        self.show_landing()
 
     def _configure_styles(self):
         style = ttk.Style(self.root)
@@ -143,6 +143,7 @@ class BankApp:
         sidebar = tk.Frame(self.root, bg=WHITE, width=220)
         sidebar.pack(side="left", fill="y")
         sidebar.pack_propagate(False)
+        self.sidebar = sidebar
 
         tk.Label(
             sidebar,
@@ -221,7 +222,180 @@ class BankApp:
             command=self.logout,
         ).pack(side="bottom", fill="x", padx=8, pady=12)
 
+        tk.Button(
+            sidebar,
+            text="Home",
+            font=("Arial", 11),
+            bg=WHITE,
+            fg=DARK,
+            activebackground=GREEN_TINT,
+            relief="flat",
+            anchor="w",
+            padx=20,
+            pady=12,
+            command=self.show_landing,
+        ).pack(side="bottom", fill="x", padx=8, pady=(0, 3))
+
+    def show_landing(self):
+        if hasattr(self, "sidebar"):
+            self.sidebar.pack_forget()
+        if hasattr(self, "main"):
+            self.main.pack_forget()
+
+        if hasattr(self, "landing"):
+            self.landing.destroy()
+
+        landing = tk.Frame(self.root, bg=WHITE)
+        landing.pack(fill="both", expand=True)
+        self.landing = landing
+
+        nav = tk.Frame(landing, bg=WHITE, height=82)
+        nav.pack(fill="x")
+        nav.pack_propagate(False)
+
+        brand = tk.Frame(nav, bg=WHITE)
+        brand.pack(side="left", padx=38, pady=18)
+        tk.Label(
+            brand,
+            text="N",
+            font=("Arial", 15, "bold"),
+            width=2,
+            height=1,
+            bg=BLUE,
+            fg=WHITE,
+        ).pack(side="left", padx=(0, 10))
+        tk.Label(
+            brand,
+            text="NORTH CENTRAL",
+            font=("Arial", 11, "bold"),
+            bg=WHITE,
+            fg=DARK,
+        ).pack(side="left")
+
+        tk.Button(
+            nav,
+            text="Open dashboard  →",
+            font=("Arial", 11, "bold"),
+            bg=BLUE,
+            fg=WHITE,
+            activebackground=GREEN,
+            activeforeground=WHITE,
+            relief="flat",
+            padx=18,
+            pady=10,
+            cursor="hand2",
+            command=lambda: self.show_page("dashboard"),
+        ).pack(side="right", padx=38, pady=20)
+
+        hero = tk.Frame(
+            landing,
+            bg="#EEF3EF",
+        )
+        hero.pack(fill="both", expand=True)
+
+        copy = tk.Frame(hero, bg="#EEF3EF")
+        copy.place(relx=0.07, rely=0.48, anchor="w", relwidth=0.43)
+
+        tk.Label(
+            copy,
+            text="BANKING, MADE CLEAR",
+            font=("Arial", 9, "bold"),
+            bg="#EEF3EF",
+            fg=GREEN,
+        ).pack(anchor="w")
+        tk.Label(
+            copy,
+            text="Money management,\nwithout the mystery.",
+            font=("Georgia", 34, "bold"),
+            bg="#EEF3EF",
+            fg=DARK,
+            justify="left",
+        ).pack(anchor="w", pady=(18, 12))
+        tk.Label(
+            copy,
+            text="See your accounts, move demo funds, and understand every transaction in one thoughtfully simple workspace.",
+            font=("Georgia", 12),
+            bg="#EEF3EF",
+            fg=GREY,
+            justify="left",
+            wraplength=430,
+        ).pack(anchor="w")
+
+        actions = tk.Frame(copy, bg="#EEF3EF")
+        actions.pack(anchor="w", pady=(24, 18))
+        tk.Button(
+            actions,
+            text="Get started  →",
+            font=("Arial", 11, "bold"),
+            bg=BLUE,
+            fg=WHITE,
+            activebackground=GREEN,
+            activeforeground=WHITE,
+            relief="flat",
+            padx=20,
+            pady=12,
+            cursor="hand2",
+            command=lambda: self.show_page("dashboard"),
+        ).pack(side="left")
+        tk.Label(
+            actions,
+            text="✓ Free demo   ✓ No real money",
+            font=("Arial", 9),
+            bg="#EEF3EF",
+            fg=GREY,
+        ).pack(side="left", padx=20)
+
+        preview = tk.Frame(
+            hero,
+            bg=WHITE,
+            highlightbackground="#DEE7E1",
+            highlightthickness=1,
+        )
+        preview.place(relx=0.93, rely=0.50, anchor="e", relwidth=0.43, relheight=0.70)
+
+        tk.Frame(preview, bg=BLUE, width=150).place(relx=0, rely=0, relheight=1)
+        tk.Label(preview, text="NORTH CENTRAL", font=("Arial", 9, "bold"), bg=BLUE, fg=WHITE).place(x=18, y=18)
+        for index, label in enumerate(("Overview", "Accounts", "Transfers", "Transactions")):
+            row_bg = GREEN_TINT if index == 0 else BLUE
+            row_fg = BLUE if index == 0 else WHITE
+            tk.Label(preview, text=label, font=("Arial", 9), bg=row_bg, fg=row_fg).place(x=12, y=70 + index * 38, width=126, height=28)
+
+        tk.Label(preview, text="Your overview", font=("Arial", 18, "bold"), bg=WHITE, fg=DARK).place(relx=0.42, y=32)
+        tk.Frame(preview, bg=GREEN_TINT, highlightbackground=GREEN_BORDER, highlightthickness=1).place(relx=0.42, y=85, relwidth=0.50, height=95)
+        tk.Label(preview, text="Total balance", font=("Arial", 9), bg=GREEN_TINT, fg=GREY).place(relx=0.45, y=102)
+        tk.Label(preview, text="$24,850.20", font=("Arial", 18, "bold"), bg=GREEN_TINT, fg=DARK).place(relx=0.45, y=126)
+
+        tk.Label(
+            preview,
+            text="Recent activity",
+            font=("Arial", 10, "bold"),
+            bg=WHITE,
+            fg=DARK,
+        ).place(relx=0.42, y=205)
+        for index, (label, amount) in enumerate((("To savings", "$1,250.00"), ("Opening deposit", "$5,000.00"), ("Account transfer", "$420.00"))):
+            y = 238 + index * 42
+            tk.Frame(preview, bg="#EDF2EF", width=28, height=28).place(relx=0.42, y=y)
+            tk.Label(preview, text=label, font=("Arial", 9), bg=WHITE, fg=DARK).place(relx=0.48, y=y)
+            tk.Label(preview, text=amount, font=("Arial", 9, "bold"), bg=WHITE, fg=DARK).place(relx=0.78, y=y)
+
+        footer = tk.Frame(landing, bg=WHITE, height=68)
+        footer.pack(fill="x", side="bottom")
+        footer.pack_propagate(False)
+        tk.Label(
+            footer,
+            text="Educational simulation only  ·  No real funds or financial services",
+            font=("Arial", 9),
+            bg=WHITE,
+            fg=GREY,
+        ).pack(padx=38, pady=24, anchor="w")
+
     def show_page(self, page: str):
+        if hasattr(self, "landing"):
+            self.landing.destroy()
+            del self.landing
+        self.sidebar.pack(side="left", fill="y")
+        self.main.pack(side="left", fill="both", expand=True)
+
         page_titles = {
             "dashboard": "Overview",
             "transactions": "Transactions",

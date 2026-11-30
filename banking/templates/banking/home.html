@@ -1,0 +1,126 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="North Central Bank is an educational banking simulation.">
+  <title>North Central Bank · Your money, clearly managed</title>
+  <link rel="stylesheet" href="{% static 'banking/site.css' %}">
+</head>
+<body class="landing-page">
+  <header class="landing-nav">
+    <a class="landing-brand" href="{% url 'home' %}" aria-label="North Central Bank home">
+      <span class="landing-brand-mark">N</span>
+      <span>NORTH CENTRAL<small>BANKING SIMULATION</small></span>
+    </a>
+    <nav class="landing-links" aria-label="Main navigation">
+      <a href="#features">Features</a>
+      <a href="#security">Security</a>
+      <a href="#about">About</a>
+    </nav>
+    <div class="landing-actions">
+      <a class="landing-sign-in" href="{% url 'two_factor:login' %}">Sign in</a>
+      <a class="landing-button" href="{% url 'register' %}">Open demo account <span>→</span></a>
+    </div>
+  </header>
+
+  <main>
+    <section class="landing-hero">
+      <div class="landing-orb landing-orb-one"></div>
+      <div class="landing-orb landing-orb-two"></div>
+      <div class="landing-hero-copy">
+        <div class="landing-kicker"><i></i> Banking, made clear</div>
+        <h1>Money management,<br><em>without the mystery.</em></h1>
+        <p>See your accounts, move money, and understand every transaction in one thoughtfully simple dashboard.</p>
+        <div class="landing-hero-actions">
+          <a class="landing-button landing-button-large" href="{% url 'register' %}">Get started <span>→</span></a>
+          <a class="landing-secondary" href="{% url 'two_factor:login' %}">Sign in to dashboard</a>
+        </div>
+        <div class="landing-proof">
+          <span><b>✓</b> Free demo</span>
+          <span><b>✓</b> No real money</span>
+          <span><b>✓</b> Ready in minutes</span>
+        </div>
+      </div>
+
+      <div class="landing-preview" aria-label="Dashboard preview">
+        <div class="preview-window">
+          <aside class="preview-sidebar">
+            <div class="preview-logo"><span>N</span><b>NORTH CENTRAL</b></div>
+            <div class="preview-nav active">◫ <span>Overview</span></div>
+            <div class="preview-nav">▤ <span>Accounts</span></div>
+            <div class="preview-nav">↗ <span>Transfers</span></div>
+            <div class="preview-nav">⇄ <span>Transactions</span></div>
+          </aside>
+          <div class="preview-main">
+            <div class="preview-top"><span>North Central <b>/ Overview</b></span><i></i></div>
+            <div class="preview-content">
+              <div class="preview-heading"><div><small>GOOD MORNING</small><h2>Your overview</h2></div><b>+ New transfer</b></div>
+              <div class="preview-stats">
+                <div><span>Total balance</span><strong>$24,850.20</strong><small>Across 3 accounts</small></div>
+                <div><span>Accounts</span><strong>3</strong><small>Checking & savings</small></div>
+                <div><span>Recent activity</span><strong>12</strong><small>This month</small></div>
+              </div>
+              <div class="preview-panel">
+                <div class="preview-panel-title"><strong>Recent activity</strong><span>View all</span></div>
+                <div class="preview-row"><i class="preview-icon transfer">↗</i><div><b>To savings</b><small>Today, 10:24 AM</small></div><strong>$1,250.00</strong></div>
+                <div class="preview-row"><i class="preview-icon">↓</i><div><b>Opening deposit</b><small>Nov 24, 2026</small></div><strong>$5,000.00</strong></div>
+                <div class="preview-row"><i class="preview-icon transfer">↗</i><div><b>Account transfer</b><small>Nov 22, 2026</small></div><strong>$420.00</strong></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="landing-trust">
+      <p>Everything you need to explore everyday banking</p>
+      <div class="landing-trust-items">
+        <span>Accounts</span><i></i><span>Transfers</span><i></i><span>Reports</span><i></i><span>Loan requests</span>
+      </div>
+    </section>
+
+    <section class="landing-features" id="features">
+      <div class="landing-section-heading">
+        <span>BUILT FOR CLARITY</span>
+        <h2>All the essentials.<br>Nothing overwhelming.</h2>
+      </div>
+      <div class="landing-feature-grid">
+        <article>
+          <div class="feature-icon">▤</div>
+          <h3>Accounts at a glance</h3>
+          <p>Create checking and savings accounts and keep balances easy to understand.</p>
+        </article>
+        <article>
+          <div class="feature-icon">↗</div>
+          <h3>Simple transfers</h3>
+          <p>Move funds between demo accounts and see each transaction recorded instantly.</p>
+        </article>
+        <article>
+          <div class="feature-icon">▥</div>
+          <h3>Useful reports</h3>
+          <p>Review transaction history and account activity through clear summaries.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="landing-security" id="security">
+      <div>
+        <span class="landing-kicker"><i></i> Safe to learn</span>
+        <h2>A realistic interface.<br><em>No real-world risk.</em></h2>
+      </div>
+      <p>North Central is an educational simulation. It does not hold real funds, process payments, assess credit, or provide financial services.</p>
+      <a class="landing-secondary landing-secondary-dark" href="{% url 'register' %}">Create a demo account <span>→</span></a>
+    </section>
+  </main>
+
+  <footer class="landing-footer" id="about">
+    <a class="landing-brand" href="{% url 'home' %}">
+      <span class="landing-brand-mark">N</span>
+      <span>NORTH CENTRAL<small>BANKING SIMULATION</small></span>
+    </a>
+    <p>Educational simulation only · No real funds or financial services</p>
+  </footer>
+</body>
+</html>

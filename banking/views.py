@@ -1,3 +1,4 @@
+import logging
 from decimal import Decimal
 
 from django.contrib import messages
@@ -16,10 +17,13 @@ from .forms import (
     UpgradeRequestForm,
 )
 from .models import Account, LoanApplication, Profile, Transaction, UpgradeRequest
+logger = logging.getLogger("banking.audit")
 
 
 def home(request):
-    return redirect("dashboard" if request.user.is_authenticated else "login")
+    if request.user.is_authenticated:
+        return redirect("dashboard")
+    return render(request, "banking/home.html")
 
 
 def register(request):
@@ -29,6 +33,7 @@ def register(request):
     if request.method == "POST" and form.is_valid():
         user = form.save()
         Profile.objects.create(user=user)
+        
         login(request, user)
         messages.success(request, "Your simulation account is ready.")
         return redirect("dashboard")

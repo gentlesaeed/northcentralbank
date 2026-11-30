@@ -8,9 +8,9 @@ from .models import Account, LoanApplication, UpgradeRequest
 
 
 class RegistrationForm(UserCreationForm):
-    email = forms.EmailField()
-    first_name = forms.CharField(max_length=150)
-    last_name = forms.CharField(max_length=150)
+    email = forms.EmailField(max_length=254)
+    first_name = forms.CharField(max_length=150, strip=True)
+    last_name = forms.CharField(max_length=150, strip=True)
 
     class Meta(UserCreationForm.Meta):
         model = User

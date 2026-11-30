@@ -8,6 +8,13 @@ from .models import Account, Transaction
 
 
 class BankingWorkflowTests(TestCase):
+    def test_public_landing_page_renders(self):
+        self.client.logout()
+        response = self.client.get(reverse("home"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, "banking/home.html")
+
     def setUp(self):
         self.user = User.objects.create_user(username="customer", password="StrongPassword123!")
         self.client.force_login(self.user)
