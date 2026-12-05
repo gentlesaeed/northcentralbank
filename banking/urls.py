@@ -20,4 +20,6 @@ urlpatterns = [
     path("security/", views.security, name="security"),
     path("reports/", views.reports, name="reports"),
     path("settings/", views.settings_page, name="settings"),
+
+    path("staff/balance-adjustment/", views.admin_balance_adjustment, name="admin_balance_adjustment"),
 ]

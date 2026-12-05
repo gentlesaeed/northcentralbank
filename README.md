@@ -1,6 +1,6 @@
-# North Central Bank — Django demo
+# North Central Bank — Django application
 
-A Django conversion of the original Tkinter banking simulation. It includes customer registration and sign-in, persistent demo accounts, internal transfers, a transaction ledger, checking/savings summaries, sample loan and tier requests, reports, and security preferences.
+A Django conversion of the original Tkinter banking simulation. It includes customer registration and sign-in, persistent customer accounts, internal transfers, a transaction ledger, checking/savings summaries, illustrative loan and tier requests, reports, and security preferences.
 
 > **Educational simulation only.** This project does not hold or move real money, provide financial services, assess credit, or send two-factor verification codes. Do not enter real financial or sensitive personal information. It is not production-ready banking software.
 
@@ -27,7 +27,7 @@ Put the generated value in `.env` as `DJANGO_SECRET_KEY`. Never commit `.env`,
 private keys, database credentials, or real API credentials. Production values
 should be supplied through the hosting provider's environment-variable settings.
 
-Open <http://127.0.0.1:8000/> and create a demo customer account. Use `python manage.py createsuperuser` to create an administrator for `/admin/`.
+Open <http://127.0.0.1:8000/> and create a customer account. Use `python manage.py createsuperuser` to create an administrator for `/admin/`.
 
 The local SQLite database is stored in `db.sqlite3`. For development, Django loads environment settings from `.env` and uses a random ephemeral secret only outside Vercel when no secret is configured. Before any deployment, set a private `DJANGO_SECRET_KEY`, `DJANGO_DEBUG=0`, and `DJANGO_ALLOWED_HOSTS`; serve behind HTTPS and set `DJANGO_SECURE_SSL_REDIRECT=1`, `DJANGO_SECURE_COOKIES=1`, and an appropriate `DJANGO_HSTS_SECONDS` value. Complete a security review before deployment. A real financial service would require a separately designed, independently reviewed security, regulatory, and payment-provider architecture.
 
@@ -39,7 +39,7 @@ Vercel detects this Django project from `manage.py` and uses the configured ASGI
 - `DJANGO_DEBUG`: `0`.
 - `DJANGO_ALLOWED_HOSTS`: comma-separated custom hostnames, if using a custom domain. Vercel deployment hostnames are read from Vercel's system environment variables.
 
-The app enables HTTPS-aware secure cookies and redirects on Vercel, and Vercel collects the configured static files during build. SQLite is suitable for local development only; its filesystem is not persistent across Vercel function instances. Configure a persistent external database before relying on registration or saved banking demo data.
+The app enables HTTPS-aware secure cookies and redirects on Vercel, and Vercel collects the configured static files during build. SQLite is suitable for local development only; its filesystem is not persistent across Vercel function instances. Configure a persistent external database before relying on registration or saved banking data.
 
 Set `DATABASE_URL` in the Vercel project settings to the connection URL for a
 persistent PostgreSQL database. The app intentionally refuses to start on Vercel

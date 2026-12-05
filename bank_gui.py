@@ -313,7 +313,7 @@ class BankApp:
         ).pack(anchor="w", pady=(18, 12))
         tk.Label(
             copy,
-            text="See your accounts, move demo funds, and understand every transaction in one thoughtfully simple workspace.",
+            text="See your accounts, manage your balances, and understand every transaction in one thoughtfully simple workspace.",
             font=("Georgia", 12),
             bg="#EEF3EF",
             fg=GREY,
@@ -339,7 +339,7 @@ class BankApp:
         ).pack(side="left")
         tk.Label(
             actions,
-            text="✓ Free demo   ✓ No real money",
+            text="✓ Explore freely   ✓ No real money",
             font=("Arial", 9),
             bg="#EEF3EF",
             fg=GREY,
@@ -876,7 +876,7 @@ class BankApp:
         self._section_title(panel, "Check details and submit a request")
         tk.Label(
             panel,
-            text="Sample rates and terms for this local demo only.",
+            text="Illustrative rates and terms only. No loans are offered.",
             font=("Arial", 9),
             bg=WHITE,
             fg=GREY,
@@ -932,7 +932,7 @@ class BankApp:
             )
             self.loan_applications.append(application)
             status.config(
-                text="Request submitted for review. This demo does not perform credit checks or approve loans.",
+                text="Request submitted for review. No credit checks are performed and loans cannot be approved.",
                 fg=GREEN,
             )
             amount_entry.delete(0, "end")
@@ -1020,7 +1020,7 @@ class BankApp:
         self._section_title(panel, "Request an account upgrade")
         tk.Label(
             panel,
-            text="Benefits and balance thresholds below are illustrative demo requirements.",
+            text="Benefits and balance thresholds below are illustrative requirements.",
             font=("Arial", 9),
             bg=WHITE,
             fg=GREY,
@@ -1129,7 +1129,7 @@ class BankApp:
         self._section_title(panel, "Password settings")
         tk.Label(
             panel,
-            text="Set a new password for this local demo. There is no sign-in service or server-side account.",
+            text="Set a new password for this local session. Sign-in is not connected to a service and accounts are not stored on a server.",
             font=("Arial", 10),
             bg=WHITE,
             fg=GREY,
@@ -1168,13 +1168,13 @@ class BankApp:
             password_entry.delete(0, "end")
             confirm_entry.delete(0, "end")
             password_status.config(
-                text="Demo password updated in memory for this session only.", fg=GREEN
+                text="Password updated in memory for this session only.", fg=GREEN
             )
             recent_status_label.config(
                 text=(
                     f"Session started: {self.last_login.strftime('%Y-%m-%d %H:%M')}    •    "
                     f"Password last updated: {self.password_updated_at.strftime('%Y-%m-%d %H:%M')}    •    "
-                    "No failed sign-ins recorded (local demo)."
+                    "No failed sign-ins recorded (local session)."
                 )
             )
 
@@ -1196,7 +1196,7 @@ class BankApp:
         self._section_title(security_panel, "Two-factor authentication")
         tk.Label(
             security_panel,
-            text="Toggle a demo preference only; no verification codes are sent.",
+            text="This preference is saved locally only; no verification codes are sent.",
             font=("Arial", 10),
             bg=WHITE,
             fg=GREY,
@@ -1208,7 +1208,7 @@ class BankApp:
             security_status.config(
                 text=(
                     f"Two-factor preference: {'On' if self.two_factor_enabled else 'Off'} "
-                    " (demo only)"
+                    " (local preference)"
                 ),
                 fg=GREEN if self.two_factor_enabled else GREY,
             )
@@ -1226,7 +1226,7 @@ class BankApp:
         ).pack(anchor="w")
         security_status = tk.Label(
             security_panel,
-            text=f"Two-factor preference: {'On' if self.two_factor_enabled else 'Off'} (demo only)",
+            text=f"Two-factor preference: {'On' if self.two_factor_enabled else 'Off'} (local preference)",
             bg=WHITE,
             fg=GREEN if self.two_factor_enabled else GREY,
             font=("Arial", 10),
@@ -1245,7 +1245,7 @@ class BankApp:
             status_panel,
             text=(
                 f"Session started: {self.last_login.strftime('%Y-%m-%d %H:%M')}    •    "
-                f"{password_text}    •    No failed sign-ins recorded (local demo)."
+                f"{password_text}    •    No failed sign-ins recorded (local session)."
             ),
             font=("Arial", 10),
             bg=WHITE,
@@ -1318,7 +1318,7 @@ class BankApp:
             text=(
                 "North Central Bank is a local banking simulation. Accounts and transactions "
                 "exist only while the app is open. Loan and account-upgrade requests are not "
-                "processed, security settings are demo-only, no real money moves, and no data is saved."
+                "processed, security settings are local-only, no real money moves, and no data is saved."
             ),
             font=("Arial", 11),
             bg=WHITE,

@@ -1,0 +1,117 @@
+{% extends "banking/base.html" %}
+{% block title %}Staff dashboard{% endblock %}
+{% block page_label %}Staff dashboard{% endblock %}
+{% block content %}
+<section class="staff-hero">
+  <div>
+    <span class="staff-hero-kicker">NORTH CENTRAL · OPERATIONS</span>
+    <h1>Staff dashboard</h1>
+    <p>Review simulated account activity and make documented balance adjustments.</p>
+  </div>
+  <a class="staff-hero-link" href="#balance-adjustment">Adjust a balance <span>↓</span></a>
+</section>
+
+<div class="stat-grid staff-stat-grid">
+  <article class="stat-card balance-card">
+    <div class="stat-top"><span>Total simulated balances</span><span class="stat-icon green">＄</span></div>
+    <strong>${{ total_balance|floatformat:2 }}</strong>
+    <small>Across all customer accounts</small>
+  </article>
+  <article class="stat-card">
+    <div class="stat-top"><span>Account holders</span><span class="stat-icon">♙</span></div>
+    <strong>{{ account_holder_count }}</strong>
+    <small>Customers with an account</small>
+  </article>
+  <article class="stat-card">
+    <div class="stat-top"><span>Accounts</span><span class="stat-icon orange">▤</span></div>
+    <strong>{{ account_count }}</strong>
+    <small>Checking and savings</small>
+  </article>
+  <article class="stat-card">
+    <div class="stat-top"><span>Balance adjustments</span><span class="stat-icon green">↕</span></div>
+    <strong>{{ adjustment_count }}</strong>
+    <small>Recorded in the staff ledger</small>
+  </article>
+</div>
+
+<div class="staff-layout">
+  <section class="panel staff-adjustment-panel" id="balance-adjustment">
+    <div class="panel-heading">
+      <div><h2>Adjust an account balance</h2><p>Choose an account, adjustment type, and amount.</p></div>
+      <span class="staff-panel-icon">＋</span>
+    </div>
+    {% if accounts %}
+      <form method="post" class="form-stack">
+        {% csrf_token %}
+        <div class="field">
+          <label for="account_id">Customer account</label>
+          <select id="account_id" name="account_id" required>
+            <option value="">Select an account</option>
+            {% for account in accounts %}
+              <option value="{{ account.pk }}">{{ account.user.get_full_name|default:account.user.username }} · {{ account.get_account_type_display }} · ••{{ account.number|slice:"-4:" }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="field">
+          <label for="action">Adjustment type</label>
+          <select id="action" name="action" required>
+            <option value="">Select an action</option>
+            <option value="credit">Credit — add to balance</option>
+            <option value="debit">Debit — subtract from balance</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="amount">Amount</label>
+          <input id="amount" type="number" name="amount" min="0.01" step="0.01" placeholder="0.00" required>
+        </div>
+        <div class="field">
+          <label for="reason">Reason for adjustment</label>
+          <textarea id="reason" name="reason" rows="3" placeholder="Add a note to the audit record" required></textarea>
+        </div>
+        <button class="button button-primary staff-submit" type="submit">Record adjustment <span>→</span></button>
+      </form>
+    {% else %}
+      <div class="empty-state staff-empty"><span class="empty-icon">▤</span><strong>No customer accounts yet</strong><p>An account must exist before its balance can be adjusted.</p></div>
+    {% endif %}
+  </section>
+
+  <aside class="panel info-panel staff-guidance">
+    <span class="info-icon">✓</span>
+    <h2>Keep every change accountable</h2>
+    <p>Adjustments are simulated and recorded in the ledger with the staff member, account, amount, and reason.</p>
+    <div class="staff-guidance-item"><span>01</span><div><strong>Verify the account</strong><small>Confirm the customer and last four digits.</small></div></div>
+    <div class="staff-guidance-item"><span>02</span><div><strong>Choose the right direction</strong><small>Credits add funds; debits reduce the balance.</small></div></div>
+    <div class="staff-guidance-item"><span>03</span><div><strong>Document the reason</strong><small>A clear note becomes part of the audit record.</small></div></div>
+    <div class="simulation-note">Simulation only — no real funds are held or moved.</div>
+  </aside>
+</div>
+
+<section class="panel staff-activity">
+  <div class="panel-heading">
+    <div><h2>Recent balance adjustments</h2><p>Latest staff entries in the simulated ledger</p></div>
+    <span class="staff-count">{{ adjustment_count }} total</span>
+  </div>
+  {% if recent_adjustments %}
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>ADJUSTMENT</th><th>CUSTOMER</th><th>STAFF MEMBER</th><th>DATE</th><th class="align-right">AMOUNT</th></tr></thead>
+        <tbody>
+          {% for item in recent_adjustments %}
+            <tr>
+              <td><span class="staff-adjustment-type"><span class="staff-adjustment-mark {% if item.kind == 'Admin credit' %}credit{% else %}debit{% endif %}">{% if item.kind == 'Admin credit' %}+{% else %}−{% endif %}</span><span><strong>{{ item.get_kind_display }}</strong><small>{{ item.reason|default:"No reason provided" }}</small></span></span></td>
+              <td>{% if item.destination_account %}{{ item.destination_account.user.get_full_name|default:item.destination_account.user.username }}{% elif item.source_account %}{{ item.source_account.user.get_full_name|default:item.source_account.user.username }}{% else %}—{% endif %}</td>
+              <td>{% if item.adjusted_by %}{{ item.adjusted_by.get_full_name|default:item.adjusted_by.username }}{% else %}<span class="muted">Former staff member</span>{% endif %}</td>
+              <td>{{ item.created_at|date:"M j, Y · H:i" }}</td>
+              <td class="align-right amount">${{ item.amount|floatformat:2 }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="empty-state"><span class="empty-icon">↕</span><strong>No adjustments recorded</strong><p>Completed balance adjustments will appear here.</p></div>
+  {% endif %}
+</section>
+
+<div class="notice"><span>ⓘ</span><p><strong>Educational simulation.</strong> Staff actions change simulated balances only and do not represent real banking activity.</p></div>
+{% endblock %}

@@ -58,6 +58,8 @@ class Transaction(models.Model):
     class Kind(models.TextChoices):
         OPENING_DEPOSIT = "Opening deposit", "Opening deposit"
         TRANSFER = "Transfer", "Transfer"
+        ADMIN_CREDIT = "Admin credit", "Admin credit"
+        ADMIN_DEBIT = "Admin debit", "Admin debit"
 
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="transactions"
@@ -71,7 +73,9 @@ class Transaction(models.Model):
         blank=True,
     )
     destination_account = models.ForeignKey(
-        Account, on_delete=models.PROTECT, related_name="incoming_transactions"
+        Account, on_delete=models.PROTECT, related_name="incoming_transactions",
+        null=True,
+        blank=True,
     )
     amount = models.DecimalField(
         max_digits=12,
@@ -79,6 +83,15 @@ class Transaction(models.Model):
         validators=[MinValueValidator(Decimal("0.01"))],
     )
     created_at = models.DateTimeField(auto_now_add=True)
+
+    adjusted_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="balance_adjustments"
+    )
+    reason = models.TextField(blank=True)
 
     class Meta:
         ordering = ["-created_at"]

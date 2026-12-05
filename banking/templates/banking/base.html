@@ -22,6 +22,7 @@
       <a href="{% url 'loans' %}" class="{% if request.resolver_match.url_name == 'loans' %}active{% endif %}"><span>▱</span> Loans</a>
       <a href="{% url 'upgrade' %}" class="{% if request.resolver_match.url_name == 'upgrade' %}active{% endif %}"><span>✦</span> Account tier</a>
       <a href="{% url 'reports' %}" class="{% if request.resolver_match.url_name == 'reports' %}active{% endif %}"><span>▥</span> Reports</a>
+      {% if user.is_staff %}<a href="{% url 'admin_balance_adjustment' %}" class="{% if request.resolver_match.url_name == 'admin_balance_adjustment' %}active{% endif %}"><span>⚙</span> Staff dashboard</a>{% endif %}
     </nav>
     <div class="sidebar-bottom">
       <a href="{% url 'security' %}">Security</a>
@@ -41,7 +42,7 @@
 </div>
 {% else %}
 <main class="auth-shell">
-  <section class="auth-brand"><a class="brand brand-light" href="{% url 'two_factor:login' %}"><span class="brand-mark">N</span><span>NORTH CENTRAL<small></small></span></a><div class="auth-copy"><span class="eyebrow">A BETTER WAY TO BANK</span><h1>Your money.<br>In view.</h1><p>A clean, simple way to explore everyday banking — built as a learning prototype.</p></div><div class="auth-note">A banking interface prototype. No real money is held or transferred.</div></section>
+  <section class="auth-brand"><a class="brand brand-light" href="{% url 'two_factor:login' %}"><span class="brand-mark">N</span><span>NORTH CENTRAL<small></small></span></a><div class="auth-copy"><span class="eyebrow">A BETTER WAY TO BANK</span><h1>Your money.<br>In view.</h1><p>A clean, simple way to explore everyday banking — designed for learning.</p></div><div class="auth-note">No real money is held or transferred.</div></section>
   <section class="auth-panel"><div class="auth-form-wrap">{% if messages %}<div class="messages">{% for message in messages %}<div class="message {{ message.tags }}">{{ message }}</div>{% endfor %}</div>{% endif %}{% block auth_content %}{% endblock %}<p class="auth-foot">Educational simulation only · Not a financial institution</p></div></section>
 </main>
 {% endif %}

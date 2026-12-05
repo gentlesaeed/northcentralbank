@@ -1,5 +1,5 @@
 import logging
-from decimal import Decimal
+from decimal import Decimal, InvalidOperation
 
 from django.contrib import messages
 from django.contrib.auth import login, update_session_auth_hash
@@ -305,3 +305,86 @@ def reports(request):
 @login_required
 def settings_page(request):
     return render(request, "banking/settings.html")
+
+
+@login_required
+def admin_balance_adjustment(request):
+    if not request.user.is_staff:
+        return redirect("dashboard")
+
+    if request.method == "POST":
+        account_id = request.POST.get("account_id")
+        action = request.POST.get("action")
+        amount_text = request.POST.get("amount")
+        reason = request.POST.get("reason", "").strip()
+
+        try:
+            amount = Decimal(amount_text)
+
+            if amount <= Decimal("0.00"):
+                raise ValueError("Amount must be greater than zero.")
+
+            if action not in ("credit", "debit"):
+                raise ValueError("Invalid adjustment type.")
+
+            if not reason:
+                raise ValueError("Please provide a reason.")
+
+            with transaction.atomic():
+                account = Account.objects.select_for_update().get(
+                    pk=account_id
+                )
+
+                if action == "credit":
+                    account.balance += amount
+                    kind = Transaction.Kind.ADMIN_CREDIT
+                else:
+                    if account.balance < amount:
+                        raise ValueError("Insufficient simulated balance.")
+                    account.balance -= amount
+                    kind = Transaction.Kind.ADMIN_DEBIT
+
+                account.save(update_fields=["balance"])
+
+                Transaction.objects.create(
+                    user=request.user,
+                    kind=kind,
+                    source_account=account if action == "debit" else None,
+                    destination_account=account if action == "credit" else None,
+                    amount=amount,
+                    adjusted_by=request.user,
+                    reason=reason,
+                )
+        except (InvalidOperation, ValueError, Account.DoesNotExist) as error:
+            messages.error(request, str(error))
+            return redirect("admin_balance_adjustment")
+
+        messages.success(request, "Simulated balance adjustment completed.")
+        return redirect("admin_balance_adjustment")
+    accounts = Account.objects.select_related("user").order_by("number")
+    adjustment_kinds = (
+        Transaction.Kind.ADMIN_CREDIT,
+        Transaction.Kind.ADMIN_DEBIT,
+    )
+    recent_adjustments = (
+        Transaction.objects.filter(kind__in=adjustment_kinds)
+        .select_related(
+            "adjusted_by", "source_account__user", "destination_account__user"
+        )
+        [:8]
+    )
+    return render(
+        request,
+        "banking/admin_balance_adjustment.html",
+        {
+            "accounts": accounts,
+            "account_count": accounts.count(),
+            "account_holder_count": accounts.values("user_id").distinct().count(),
+            "total_balance": accounts.aggregate(total=Sum("balance"))["total"]
+            or Decimal("0.00"),
+            "adjustment_count": Transaction.objects.filter(
+                kind__in=adjustment_kinds
+            ).count(),
+            "recent_adjustments": recent_adjustments,
+        }
+    )

@@ -98,8 +98,8 @@ class BankingWorkflowTests(TestCase):
                 "first_name": "New",
                 "last_name": "Customer",
                 "email": "new@example.com",
-                "password1": "a-very-strong-demo-password",
-                "password2": "a-very-strong-demo-password",
+                "password1": "a-very-strong-test-password",
+                "password2": "a-very-strong-test-password",
             },
         )
 
@@ -139,3 +139,61 @@ class BankingWorkflowTests(TestCase):
         )
         self.assertEqual(account.balance, Decimal("42.50"))
         self.assertEqual(Transaction.objects.get().amount, Decimal("42.50"))
+
+
+class StaffDashboardTests(TestCase):
+    def setUp(self):
+        self.staff = User.objects.create_user(
+            username="staff", password="StrongPassword123!", is_staff=True
+        )
+        self.customer = User.objects.create_user(
+            username="customer", password="StrongPassword123!"
+        )
+        self.account = Account.objects.create(
+            user=self.customer,
+            holder_name="Customer",
+            account_type=Account.AccountType.CHECKING,
+            balance=Decimal("125.00"),
+        )
+
+    def test_staff_dashboard_renders_account_summary(self):
+        self.client.force_login(self.staff)
+
+        response = self.client.get(reverse("admin_balance_adjustment"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Staff dashboard")
+        self.assertContains(response, "$125.00")
+        self.assertContains(response, "customer")
+
+    def test_non_staff_users_cannot_open_staff_dashboard(self):
+        self.client.force_login(self.customer)
+
+        response = self.client.get(reverse("admin_balance_adjustment"))
+
+        self.assertRedirects(response, reverse("dashboard"))
+
+    def test_staff_adjustment_returns_to_staff_dashboard_and_is_recorded(self):
+        self.client.force_login(self.staff)
+
+        response = self.client.post(
+            reverse("admin_balance_adjustment"),
+            {
+                "account_id": self.account.pk,
+                "action": "credit",
+                "amount": "25.00",
+                "reason": "Correction",
+            },
+        )
+
+        self.assertRedirects(response, reverse("admin_balance_adjustment"))
+        self.account.refresh_from_db()
+        self.assertEqual(self.account.balance, Decimal("150.00"))
+        adjustment = Transaction.objects.get(kind=Transaction.Kind.ADMIN_CREDIT)
+        self.assertEqual(adjustment.adjusted_by, self.staff)
+        self.assertEqual(adjustment.reason, "Correction")
+
+        dashboard = self.client.get(reverse("admin_balance_adjustment"))
+
+        self.assertContains(dashboard, "Correction")
+        self.assertContains(dashboard, "customer")
