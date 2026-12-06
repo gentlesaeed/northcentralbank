@@ -209,6 +209,10 @@ class LoginPageStylingTests(TestCase):
         self.assertContains(response, 'class="auth-shell"')
         self.assertContains(response, "Enter your credentials.")
         self.assertContains(response, "Username or email")
+        self.assertContains(
+            response,
+            "Username and email are case-insensitive; passwords are case-sensitive.",
+        )
 
     def test_login_accepts_username_and_email(self):
         user = User.objects.create_user(
@@ -218,7 +222,12 @@ class LoginPageStylingTests(TestCase):
         )
         login_url = reverse("two_factor:login")
 
-        for identifier in (user.username, user.email):
+        for identifier in (
+            user.username,
+            user.username.upper(),
+            user.email,
+            user.email.upper(),
+        ):
             with self.subTest(identifier=identifier):
                 self.client.get(login_url)
                 response = self.client.post(
@@ -256,6 +265,50 @@ class LoginPageStylingTests(TestCase):
                 "banking_login_view-current_step": "auth",
                 "auth-username": "shared@example.com",
                 "auth-password": "StrongPassword123!",
+            },
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIsNone(self.client.session.get("_auth_user_id"))
+        self.assertContains(response, "Please enter a correct")
+
+    def test_login_rejects_ambiguous_case_insensitive_usernames(self):
+        User.objects.create_user(
+            username="case-customer", password="StrongPassword123!"
+        )
+        User.objects.create_user(
+            username="Case-Customer", password="StrongPassword123!"
+        )
+
+        login_url = reverse("two_factor:login")
+        self.client.get(login_url)
+        response = self.client.post(
+            login_url,
+            {
+                "banking_login_view-current_step": "auth",
+                "auth-username": "CASE-CUSTOMER",
+                "auth-password": "StrongPassword123!",
+            },
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIsNone(self.client.session.get("_auth_user_id"))
+        self.assertContains(response, "Please enter a correct")
+
+    def test_login_password_remains_case_sensitive(self):
+        User.objects.create_user(
+            username="customer",
+            password="StrongPassword123!",
+        )
+
+        login_url = reverse("two_factor:login")
+        self.client.get(login_url)
+        response = self.client.post(
+            login_url,
+            {
+                "banking_login_view-current_step": "auth",
+                "auth-username": "CUSTOMER",
+                "auth-password": "strongpassword123!",
             },
         )
 

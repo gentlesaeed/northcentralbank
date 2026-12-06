@@ -12,18 +12,37 @@ class UsernameOrEmailAuthenticationForm(AuthenticationForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["username"].label = "Username or email"
+        self.fields["username"].help_text = (
+            "Username and email are case-insensitive; passwords are case-sensitive."
+        )
 
     def clean(self):
         username = self.cleaned_data.get("username")
-        if username and "@" in username:
+        if username:
             user_model = get_user_model()
-            matches = list(
-                user_model._default_manager.filter(email__iexact=username)
-                .order_by("pk")
-                .values_list(user_model.USERNAME_FIELD, flat=True)[:2]
-            )
-            if len(matches) == 1:
-                self.cleaned_data["username"] = matches[0]
+            manager = user_model._default_manager
+            username_field = user_model.USERNAME_FIELD
+
+            if "@" in username:
+                email_matches = list(
+                    manager.filter(email__iexact=username)
+                    .order_by("pk")
+                    .values_list(username_field, flat=True)[:2]
+                )
+                if len(email_matches) == 1:
+                    username = email_matches[0]
+
+            exact_match = manager.filter(**{username_field: username}).exists()
+            if not exact_match:
+                username_matches = list(
+                    manager.filter(**{f"{username_field}__iexact": username})
+                    .order_by("pk")
+                    .values_list(username_field, flat=True)[:2]
+                )
+                if len(username_matches) == 1:
+                    username = username_matches[0]
+
+            self.cleaned_data["username"] = username
         return super().clean()
 
 
