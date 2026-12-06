@@ -27,7 +27,9 @@ Put the generated value in `.env` as `DJANGO_SECRET_KEY`. Never commit `.env`,
 private keys, database credentials, or real API credentials. Production values
 should be supplied through the hosting provider's environment-variable settings.
 
-Open <http://127.0.0.1:8000/> and create a customer account. Use `python manage.py createsuperuser` to create an administrator for `/admin/`.
+Open <http://127.0.0.1:8000/> and create a customer account. Sign in with
+either the account's username or its unique email address. Use
+`python manage.py createsuperuser` to create an administrator for `/admin/`.
 
 The local SQLite database is stored in `db.sqlite3`. For development, Django loads environment settings from `.env` and uses a random ephemeral secret only outside Vercel when no secret is configured. Before any deployment, set a private `DJANGO_SECRET_KEY`, `DJANGO_DEBUG=0`, and `DJANGO_ALLOWED_HOSTS`; serve behind HTTPS and set `DJANGO_SECURE_SSL_REDIRECT=1`, `DJANGO_SECURE_COOKIES=1`, and an appropriate `DJANGO_HSTS_SECONDS` value. Complete a security review before deployment. A real financial service would require a separately designed, independently reviewed security, regulatory, and payment-provider architecture.
 

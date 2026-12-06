@@ -1,10 +1,30 @@
 from decimal import Decimal
 
 from django import forms
-from django.contrib.auth.forms import UserCreationForm
+from django.contrib.auth import get_user_model
+from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
 from django.contrib.auth.models import User
 
 from .models import Account, LoanApplication, UpgradeRequest
+
+
+class UsernameOrEmailAuthenticationForm(AuthenticationForm):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["username"].label = "Username or email"
+
+    def clean(self):
+        username = self.cleaned_data.get("username")
+        if username and "@" in username:
+            user_model = get_user_model()
+            matches = list(
+                user_model._default_manager.filter(email__iexact=username)
+                .order_by("pk")
+                .values_list(user_model.USERNAME_FIELD, flat=True)[:2]
+            )
+            if len(matches) == 1:
+                self.cleaned_data["username"] = matches[0]
+        return super().clean()
 
 
 class RegistrationForm(UserCreationForm):

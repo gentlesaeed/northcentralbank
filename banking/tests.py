@@ -208,3 +208,78 @@ class LoginPageStylingTests(TestCase):
         self.assertContains(response, 'href="/static/banking/site.css"')
         self.assertContains(response, 'class="auth-shell"')
         self.assertContains(response, "Enter your credentials.")
+        self.assertContains(response, "Username or email")
+
+    def test_login_accepts_username_and_email(self):
+        user = User.objects.create_user(
+            username="customer",
+            email="customer@example.com",
+            password="StrongPassword123!",
+        )
+        login_url = reverse("two_factor:login")
+
+        for identifier in (user.username, user.email):
+            with self.subTest(identifier=identifier):
+                self.client.get(login_url)
+                response = self.client.post(
+                    login_url,
+                    {
+                        "banking_login_view-current_step": "auth",
+                        "auth-username": identifier,
+                        "auth-password": "StrongPassword123!",
+                    },
+                )
+
+                self.assertRedirects(response, reverse("dashboard"))
+                self.assertEqual(
+                    self.client.session.get("_auth_user_id"), str(user.pk)
+                )
+                self.client.logout()
+
+    def test_login_rejects_an_email_shared_by_multiple_users(self):
+        User.objects.create_user(
+            username="first-customer",
+            email="shared@example.com",
+            password="StrongPassword123!",
+        )
+        User.objects.create_user(
+            username="second-customer",
+            email="shared@example.com",
+            password="StrongPassword123!",
+        )
+
+        login_url = reverse("two_factor:login")
+        self.client.get(login_url)
+        response = self.client.post(
+            login_url,
+            {
+                "banking_login_view-current_step": "auth",
+                "auth-username": "shared@example.com",
+                "auth-password": "StrongPassword123!",
+            },
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIsNone(self.client.session.get("_auth_user_id"))
+        self.assertContains(response, "Please enter a correct")
+
+    def test_superuser_can_reach_admin_using_email_login(self):
+        User.objects.create_superuser(
+            username="site-admin",
+            email="admin@example.com",
+            password="StrongPassword123!",
+        )
+        login_url = reverse("two_factor:login")
+        self.client.get(login_url, {"next": "/admin/"})
+        response = self.client.post(
+            login_url,
+            {
+                "banking_login_view-current_step": "auth",
+                "auth-username": "admin@example.com",
+                "auth-password": "StrongPassword123!",
+                "next": "/admin/",
+            },
+        )
+
+        self.assertRedirects(response, "/admin/")
+        self.assertEqual(self.client.get("/admin/").status_code, 200)

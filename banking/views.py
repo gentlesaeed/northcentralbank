@@ -8,16 +8,25 @@ from django.contrib.auth.forms import PasswordChangeForm
 from django.db import IntegrityError, transaction
 from django.db.models import F, Sum
 from django.shortcuts import redirect, render
+from two_factor.views import LoginView as TwoFactorLoginView
 
 from .forms import (
     AccountForm,
     LoanApplicationForm,
     RegistrationForm,
     TransferForm,
+    UsernameOrEmailAuthenticationForm,
     UpgradeRequestForm,
 )
 from .models import Account, LoanApplication, Profile, Transaction, UpgradeRequest
 logger = logging.getLogger("banking.audit")
+
+
+class BankingLoginView(TwoFactorLoginView):
+    form_list = (
+        (TwoFactorLoginView.AUTH_STEP, UsernameOrEmailAuthenticationForm),
+        *TwoFactorLoginView.form_list[1:],
+    )
 
 
 def home(request):
