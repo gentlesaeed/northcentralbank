@@ -1,16 +1,35 @@
-{% load i18n %}
+{% load i18n static %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}{% trans "Login" %}{% endblock %}</title>
+    <title>{% block title %}{% trans "Login" %}{% endblock %} · North Central</title>
+    <link rel="stylesheet" href="{% static 'banking/site.css' %}">
+    {% block extra_media %}{% endblock %}
 </head>
 <body>
-    <main>
-        {% block content %}{% endblock %}
+    <main class="auth-shell">
+        <section class="auth-brand">
+            <a class="brand brand-light" href="{% url 'two_factor:login' %}">
+                <span class="brand-mark">N</span><span>NORTH CENTRAL<small></small></span>
+            </a>
+            <div class="auth-copy">
+                <span class="eyebrow">A BETTER WAY TO BANK</span>
+                <h1>Your money.<br>In view.</h1>
+                <p>A clean, simple way to explore everyday banking — designed for learning.</p>
+            </div>
+            <div class="auth-note">No real money is held or transferred.</div>
+        </section>
+        <section class="auth-panel">
+            <div class="auth-form-wrap">
+                {% block content_wrapper %}
+                    {% block content %}{% endblock %}
+                {% endblock %}
+                <p class="auth-foot">Educational simulation only · Not a financial institution</p>
+            </div>
+        </section>
     </main>
-
     {% block extra_scripts %}{% endblock %}
 </body>
 </html>

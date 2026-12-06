@@ -197,3 +197,14 @@ class StaffDashboardTests(TestCase):
 
         self.assertContains(dashboard, "Correction")
         self.assertContains(dashboard, "customer")
+
+
+class LoginPageStylingTests(TestCase):
+    def test_two_factor_login_uses_site_stylesheet_and_auth_layout(self):
+        response = self.client.get(reverse("two_factor:login"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, "two_factor/_base.html")
+        self.assertContains(response, 'href="/static/banking/site.css"')
+        self.assertContains(response, 'class="auth-shell"')
+        self.assertContains(response, "Enter your credentials.")
