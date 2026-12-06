@@ -44,9 +44,11 @@ The app enables HTTPS-aware secure cookies and redirects on Vercel, and Vercel c
 Set `DATABASE_URL` in the Vercel project settings to the connection URL for a
 persistent PostgreSQL database. The app intentionally refuses to start on Vercel
 without this setting rather than failing later when a request tries to write to
-the deployment's ephemeral SQLite filesystem. Before serving traffic, run
-`python manage.py migrate` with the production `DATABASE_URL` configured so the
-user and banking tables exist.
+the deployment's ephemeral SQLite filesystem. The Vercel build command runs
+`python manage.py migrate --noinput` before collecting static files, so database
+migrations are applied before each deployment serves traffic. Configure a
+separate persistent `DATABASE_URL` for Preview deployments; do not point
+Preview deployments at the production database.
 
 ## Tests
 
